@@ -1,10 +1,12 @@
-import type { AbstractIntlMessages } from "next-intl";
+import { notFound } from "next/navigation";
+import { locale as rootLocale } from "next/root-params";
+import { type AbstractIntlMessages, hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "~/lib/i18n/routing";
+import { routing } from "~/lib/i18n/routing";
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
-  if (!locale || !LOCALES.includes(locale as Locale)) locale = DEFAULT_LOCALE;
+export default getRequestConfig(async ({ locale: override }) => {
+  const locale = override ?? (await rootLocale());
+  if (!hasLocale(routing.locales, locale)) notFound();
 
   return {
     locale,

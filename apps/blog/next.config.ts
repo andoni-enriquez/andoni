@@ -38,6 +38,10 @@ class VeliteWebpackPlugin {
 }
 
 const config: NextConfig = {
+  experimental: {
+    // ~3.5 KB of Tailwind: inlining it saves a render-blocking round trip.
+    inlineCss: true,
+  },
   async headers() {
     return [
       {

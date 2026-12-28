@@ -1,5 +1,5 @@
 import type { MDXComponents } from "mdx/types";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 
 export const mdxComponents: MDXComponents = {
@@ -116,16 +116,18 @@ export const mdxComponents: MDXComponents = {
     </mark>
   ),
   hr: () => <hr className="my-10 border-border" />,
-  img: ({ src, alt, ...props }) => (
-    <Image
-      src={src ?? ""}
-      alt={alt ?? ""}
-      width={620}
-      height={310}
-      className="my-5"
-      {...props}
-    />
-  ),
+  // getImageProps keeps image optimization without shipping next/image's client JS.
+  img: ({ src, alt, ...props }) => {
+    const { props: imageProps } = getImageProps({
+      src: src ?? "",
+      alt: alt ?? "",
+      width: 620,
+      height: 310,
+      className: "my-5",
+      ...props,
+    });
+    return <img {...imageProps} alt={imageProps.alt} />;
+  },
   table: ({ children, ...props }) => (
     <div className="my-5 overflow-x-auto">
       <table className="min-w-full text-sm border-collapse" {...props}>

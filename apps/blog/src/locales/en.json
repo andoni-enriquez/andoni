@@ -12,10 +12,5 @@
     "version": "v{version}",
     "readMore": "Read the soul",
     "backToBlog": "Back home"
-  },
-  "pagination": {
-    "previous": "Previous",
-    "next": "Next",
-    "pageOf": "Page {current} of {total}"
   }
 }

@@ -165,12 +165,13 @@ export default async function PostPage({ params }: PostPageProps) {
           )}
 
           <footer className="mt-10">
-            <Link
+            {/* Not next/link: it would prefetch the whole text file. */}
+            <a
               href={`/blog/${slug}/md`}
               className="text-xs text-fg-muted underline underline-offset-4 hover:text-fg"
             >
               {t("viewMarkdown")}
-            </Link>
+            </a>
           </footer>
         </article>
 

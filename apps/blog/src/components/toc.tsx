@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@andoni/ui/lib/utils";
 import { useTranslations } from "next-intl";
 

@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { SpecialTitle } from "~/components/special-text";
 import { getPostsByLocale } from "~/lib/blog";
 import { localePath } from "~/lib/constants";
 import { routing } from "~/lib/i18n/routing";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+type HomePageProps = {
+  params: Promise<{ locale: string }>;
+};
+
+export async function generateMetadata({
+  params,
+}: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
 
   return {
     alternates: {
@@ -22,23 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-type HomePageProps = {
-  searchParams: Promise<{ page?: string }>;
-};
-
-export default async function HomePage({ searchParams }: HomePageProps) {
+export default async function HomePage({ params }: HomePageProps) {
+  const { locale } = await params;
   const t = await getTranslations("blog");
-  const tPagination = await getTranslations("pagination");
-  const locale = await getLocale();
-  const { page } = await searchParams;
-  const currentPage = page ? Number.parseInt(page, 10) : 1;
-
   const posts = getPostsByLocale(locale);
-
-  const perPage = 10;
-  const start = (currentPage - 1) * perPage;
-  const paginatedPosts = posts.slice(start, start + perPage);
-  const totalPages = Math.ceil(posts.length / perPage);
 
   return (
     <>
@@ -88,10 +81,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </div>
 
       <div className="space-y-0">
-        {paginatedPosts.length === 0 ? (
+        {posts.length === 0 ? (
           <p className="text-sm text-fg-muted">{t("noPostsFound")}</p>
         ) : (
-          paginatedPosts.map((post) => (
+          posts.map((post) => (
             <article key={post.slug} className="py-3">
               <Link
                 href={`/blog/${post.slugAsParams}`}
@@ -115,39 +108,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           ))
         )}
       </div>
-
-      {totalPages > 1 && (
-        <nav className="mt-10 flex items-center justify-between border-t border-border pt-4">
-          {currentPage > 1 ? (
-            <Link
-              href={`/?page=${currentPage - 1}`}
-              className="text-xs text-fg-muted underline underline-offset-4 hover:text-fg"
-            >
-              {tPagination("previous")}
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="text-xs text-fg-muted">
-            {tPagination("pageOf", {
-              current: currentPage,
-              total: totalPages,
-            })}
-          </span>
-          {currentPage < totalPages ? (
-            <Link
-              href={`/?page=${currentPage + 1}`}
-              className="text-xs text-fg-muted underline underline-offset-4 hover:text-fg"
-            >
-              {tPagination("next")}
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
     </>
   );
 }
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
